@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ReachInbox Onebox — Demo (Mock IMAP)</title>
+    <style>
+      body{font-family:system-ui,Arial;background:#f7f7f8;padding:20px}
+      .email{background:white;padding:12px;border-radius:8px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+      .tag{padding:4px 8px;border-radius:999px;font-size:12px}
+    </style>
+  </head>
+  <body>
+    <h1>ReachInbox — Demo (Mock IMAP)</h1>
+    <div>
+      <input id="q" placeholder="search..." />
+      <button id="search">Search</button>
+    </div>
+    <div id="list"></div>
+
+    <script>
+      async function search() {
+        const q = document.getElementById('q').value;
+        const r = await fetch(`/api/emails?q=${encodeURIComponent(q)}`);
+        const json = await r.json();
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+        json.hits.forEach(e => {
+          const el = document.createElement('div'); el.className='email';
+          el.innerHTML = `<strong>${e.subject}</strong> <span class='tag'>${e.aiCategory}</span><div style='opacity:.8'>${e.from} • ${new Date(e.date).toLocaleString()}</div><p>${(e.body||'').slice(0,240)}</p>`;
+          list.appendChild(el);
+        });
+      }
+      document.getElementById('search').addEventListener('click', search);
+      // initial
+      search();
+      // poll every 5s to refresh UI for demo (not for backend IMAP)
+      setInterval(search, 5000);
+    </script>
+  </body>
+</html>
